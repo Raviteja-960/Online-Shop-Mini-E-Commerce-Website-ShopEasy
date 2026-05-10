@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('My Profile')}"></head>
+<body>
+
+  <div th:replace="~{fragments :: navbar(${cartCount})}"></div>
+  <div th:replace="~{fragments :: toast}"></div>
+
+  <div class="page-title">
+    <h2><i class="fas fa-user-circle"></i> My Profile</h2>
+    <p>Manage your account details and view past orders</p>
+  </div>
+
+  <section class="checkout-section" style="max-width: 1200px; margin: 0 auto; display: flex; gap: 2rem; padding: 2rem; flex-wrap: wrap;">
+
+    <!-- LEFT: My Details Form -->
+    <div class="profile-details-box" style="flex: 1; min-width: 300px; background: var(--bg-card); padding: 2rem; border-radius: 12px; box-shadow: var(--shadow-sm); align-self: flex-start;">
+      <h3><i class="fas fa-address-card"></i> Contact Details</h3>
+      <p style="color: #666; margin-bottom: 1.5rem;">Update your delivery address here. It will be pre-filled at checkout.</p>
+      
+      <form th:action="@{/profile/update}" th:object="${user}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+        <div class="form-group">
+          <label>Email (Unchangeable)</label>
+          <input type="email" th:field="*{email}" disabled style="background: #f1f1f1; cursor: not-allowed;" />
+        </div>
+
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" th:field="*{phone}" placeholder="e.g. 9876543210" maxlength="10"/>
+        </div>
+
+        <div class="form-group">
+          <label>Full Address</label>
+          <textarea th:field="*{address}" rows="3" placeholder="House No, Street, Area..."></textarea>
+        </div>
+
+        <div class="form-row" style="display: flex; gap: 1rem;">
+          <div class="form-group" style="flex: 1;">
+            <label>City</label>
+            <input type="text" th:field="*{city}" placeholder="e.g. Chennai"/>
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label>Pincode</label>
+            <input type="text" th:field="*{pincode}" placeholder="e.g. 600001" maxlength="6"/>
+          </div>
+        </div>
+
+        <button type="submit" class="btn" style="background: var(--primary-color); color: white; width: 100%; padding: 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">
+          <i class="fas fa-save"></i> Save Changes
+        </button>
+      </form>
+    </div>
+
+    <!-- RIGHT: Order History -->
+    <div class="profile-orders-box" style="flex: 2; min-width: 400px; background: var(--bg-card); padding: 2rem; border-radius: 12px; box-shadow: var(--shadow-sm);">
+      <h3><i class="fas fa-history"></i> Order History</h3>
+      
+      <div th:if="${#lists.isEmpty(orders)}" style="text-align: center; padding: 2rem 0; color: #666;">
+        <i class="fas fa-box-open" style="font-size: 3rem; margin-bottom: 1rem; color: #ccc;"></i>
+        <p>You haven't placed any orders yet.</p>
+        <a href="/" class="btn" style="display: inline-block; background: var(--primary-color); color: white; padding: 10px 20px; border-radius: 6px; margin-top: 10px; text-decoration: none;">Start Shopping</a>
+      </div>
+
+      <div class="orders-list" th:unless="${#lists.isEmpty(orders)}" style="display: flex; flex-direction: column; gap: 1.5rem;">
+        
+        <div th:each="order : ${orders}" class="order-card" style="border: 1px solid #eee; border-radius: 8px; overflow: hidden;">
+          
+          <!-- Order Header -->
+          <div class="order-header" style="background: #f9f9f9; padding: 15px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <span style="font-size: 0.85em; color: #666; display: block; text-transform: uppercase; font-weight: 600;">Order Placed</span>
+              <span th:text="${#temporals.format(order.orderedAt, 'dd MMM yyyy, hh:mm a')}" style="font-weight: 500;">Date</span>
+            </div>
+            <div>
+              <span style="font-size: 0.85em; color: #666; display: block; text-transform: uppercase; font-weight: 600;">Total</span>
+              <span style="font-weight: bold; color: var(--primary-color);">₹<span th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')}"></span></span>
+            </div>
+            <div>
+              <span style="font-size: 0.85em; color: #666; display: block; text-transform: uppercase; font-weight: 600;">Order ID</span>
+              <span th:text="'#' + ${#strings.toUpperCase(#strings.substring(#numbers.formatInteger(order.id, 8), 0, 8))}" style="font-weight: 500;">ID</span>
+            </div>
+            <div>
+              <span th:class="'status-badge ' + ${order.status.name()}" th:text="${order.status}" 
+                    style="padding: 5px 10px; border-radius: 20px; font-size: 0.8em; font-weight: bold; text-transform: uppercase; background: #e3f2fd; color: #1976d2;">
+                STATUS
+              </span>
+            </div>
+          </div>
+
+          <!-- Order Body (Items) -->
+          <div class="order-body" style="padding: 15px;">
+            <h4 style="font-size: 0.95em; margin-bottom: 10px; color: #555;">Items Delivered to <span th:text="${order.customerName}"></span></h4>
+            
+            <div th:each="item : ${order.items}" class="order-item" style="display: flex; align-items: center; gap: 15px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #f1f1f1;">
+              <img th:src="${item.imageUrl}" onerror="this.src='https://placehold.co/60'" style="width: 50px; height: 50px; border-radius: 6px; object-fit: cover; border: 1px solid #eee;">
+              <div style="flex: 1;">
+                <a th:href="@{/products/{id}(id=${item.productId})}" th:text="${item.productName}" style="font-weight: 600; color: var(--text-color); text-decoration: none;">Product</a>
+                <span style="display: block; font-size: 0.85em; color: #666;">Qty: <span th:text="${item.quantity}"></span></span>
+              </div>
+              <div style="font-weight: 600;">
+                ₹<span th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')}"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </section>
+
+  <div th:replace="~{fragments :: footer}"></div>
+
+  <style>
+    /* Status Badge Colors */
+    .status-badge.PENDING { background: #fff3cd !important; color: #856404 !important; }
+    .status-badge.CONFIRMED { background: #d1ecf1 !important; color: #0c5460 !important; }
+    .status-badge.SHIPPED { background: #cce5ff !important; color: #004085 !important; }
+    .status-badge.DELIVERED { background: #d4edda !important; color: #155724 !important; }
+    .status-badge.CANCELLED { background: #f8d7da !important; color: #721c24 !important; }
+  </style>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('My Cart')}"></head>
+<body>
+
+  <div th:replace="~{fragments :: navbar(${cartCount})}"></div>
+
+  <div class="page-title">
+    <h2><i class="fas fa-shopping-bag"></i> Your Cart</h2>
+    <p>Review items before checkout</p>
+  </div>
+
+  <section class="cart-section">
+
+    <!-- ── EMPTY CART ── -->
+    <div th:if="${#lists.isEmpty(cartItems)}" class="empty-cart">
+      <i class="fas fa-cart-arrow-down"></i>
+      <h3>Your cart is empty!</h3>
+      <p>Looks like you haven't added anything yet.</p>
+      <a href="/" class="btn-hero">Start Shopping</a>
+    </div>
+
+    <!-- ── CART ITEMS + SUMMARY ── -->
+    <div th:if="${!#lists.isEmpty(cartItems)}" class="cart-content-wrapper">
+
+      <!-- Cart Items List -->
+      <div class="cart-items">
+        <div th:each="item : ${cartItems}" class="cart-item">
+          <img th:src="${item.imageUrl}" th:alt="${item.productName}"
+               onerror="this.src='https://via.placeholder.com/80'"/>
+          <div class="cart-item-info">
+            <h4 th:text="${item.productName}">Product Name</h4>
+            <span class="item-price">
+              ₹<span th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')}">0</span> each
+            </span>
+          </div>
+
+          <!-- Quantity Controls -->
+          <div class="qty-controls">
+            <form th:action="@{/cart/decrease/{id}(id=${item.productId})}" method="post" style="display:inline">
+              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+              <button type="submit"><i class="fas fa-minus"></i></button>
+            </form>
+
+            <span class="qty-num" th:text="${item.quantity}">1</span>
+
+            <form th:action="@{/cart/increase/{id}(id=${item.productId})}" method="post" style="display:inline">
+              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+              <button type="submit"><i class="fas fa-plus"></i></button>
+            </form>
+          </div>
+
+          <!-- Item Total -->
+          <span class="item-total">
+            ₹<span th:text="${#numbers.formatDecimal(item.itemTotal, 0, 'COMMA', 0, 'POINT')}">0</span>
+          </span>
+
+          <!-- Remove Button -->
+          <form th:action="@{/cart/remove/{id}(id=${item.productId})}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button type="submit" class="btn-remove"><i class="fas fa-trash"></i></button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Order Summary -->
+      <div class="cart-summary">
+        <h3><i class="fas fa-receipt"></i> Order Summary</h3>
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span>₹<span th:text="${#numbers.formatDecimal(cartTotal, 0, 'COMMA', 0, 'POINT')}">0</span></span>
+        </div>
+        <div class="summary-row">
+          <span>Delivery</span>
+          <span class="free-tag">FREE</span>
+        </div>
+        <div class="summary-row total-row">
+          <span>Total</span>
+          <span>₹<span th:text="${#numbers.formatDecimal(cartTotal, 0, 'COMMA', 0, 'POINT')}">0</span></span>
+        </div>
+        <a href="/checkout" class="btn-checkout">
+          Proceed to Checkout <i class="fas fa-arrow-right"></i>
+        </a>
+        <a href="/" class="continue-link">
+          <i class="fas fa-arrow-left"></i> Continue Shopping
+        </a>
+      </div>
+    </div>
+
+  </section>
+
+  <div th:replace="~{fragments :: footer}"></div>
+
+</body>
+</html>

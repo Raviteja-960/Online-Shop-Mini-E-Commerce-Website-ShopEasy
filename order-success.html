@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Order Placed!')}"></head>
+<body>
+
+  <div th:replace="~{fragments :: navbar(${cartCount})}"></div>
+
+  <div class="success-overlay" style="display:flex; min-height:80vh; align-items:center; justify-content:center;">
+    <div class="success-box">
+      <div class="success-icon">🎉</div>
+      <h2>Order Placed Successfully!</h2>
+      <p>Thank you for your order. We'll deliver it soon!</p>
+      <p class="order-id" th:text="${shortOrderId}">Order ID</p>
+
+      <div th:if="${order}" class="order-details" style="margin: 16px 0; text-align:left; font-size:.9rem;">
+        <p><strong>Name:</strong> <span th:text="${order.customerName}"></span></p>
+        <p><strong>Phone:</strong> <span th:text="${order.customerPhone}"></span></p>
+        <p><strong>City:</strong> <span th:text="${order.city}"></span></p>
+        <p><strong>Payment:</strong> <span th:text="${order.paymentMethod}"></span></p>
+        <p><strong>Status:</strong>
+          <span class="status-badge" th:text="${order.status}">PENDING</span>
+        </p>
+      </div>
+
+      <a href="/" class="btn-hero">Continue Shopping</a>
+    </div>
+  </div>
+
+  <div th:replace="~{fragments :: footer}"></div>
+
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<!-- ===========================
+     NAVBAR FRAGMENT
+     =========================== -->
+<nav th:fragment="navbar(cartCount)" class="navbar">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <i class="fas fa-store"></i> ShopEasy
+    </a>
+
+    <!-- Search Bar -->
+    <form action="/" method="get" class="search-box">
+      <i class="fas fa-search"></i>
+      <input type="text" name="search" placeholder="Search products..."
+             th:value="${searchQuery}" />
+    </form>
+
+    <!-- User Welcome -->
+    <span class="user-welcome" sec:authorize="isAuthenticated()">
+      Hi, <span sec:authentication="name"></span>
+    </span>
+
+    <!-- Nav Links -->
+    <div class="nav-links">
+      <a href="/"><i class="fas fa-home"></i> Home</a>
+
+      <a href="/profile" sec:authorize="isAuthenticated()">
+        <i class="fas fa-user-circle"></i> Profile
+      </a>
+
+      <a href="/cart" class="cart-link" sec:authorize="isAuthenticated()">
+        <i class="fas fa-shopping-cart"></i> Cart
+        <span class="cart-badge" th:text="${cartCount}">0</span>
+      </a>
+
+      <a href="/admin" sec:authorize="hasRole('ADMIN')">
+        <i class="fas fa-shield-alt"></i> Admin
+      </a>
+
+      <a href="/logout" sec:authorize="isAuthenticated()" class="logout-link">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </a>
+
+      <a href="/login" sec:authorize="isAnonymous()">
+        <i class="fas fa-sign-in-alt"></i> Login
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- ===========================
+     TOAST FRAGMENT
+     =========================== -->
+<div th:fragment="toast">
+  <div class="toast" id="toast" th:if="${toast}">
+    <i class="fas fa-check-circle"></i>
+    <span th:text="${toast}">Added to cart!</span>
+  </div>
+  <script th:if="${toast}">
+    document.addEventListener('DOMContentLoaded', function() {
+      const t = document.getElementById('toast');
+      if (t) {
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2500);
+      }
+    });
+  </script>
+</div>
+
+<!-- ===========================
+     FOOTER FRAGMENT
+     =========================== -->
+<footer th:fragment="footer" class="footer">
+  <p>© 2025 ShopEasy — Built with ❤️ using Spring Boot</p>
+</footer>
+
+<!-- ===========================
+     HEAD / CSS FRAGMENT
+     =========================== -->
+<head th:fragment="head(title)">
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title th:text="${title} + ' | ShopEasy'">ShopEasy</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Nunito:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+
+</html>
